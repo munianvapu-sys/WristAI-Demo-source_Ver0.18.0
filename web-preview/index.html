@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080a0c">
+  <title>Lunar Client · Apple Watch 预览</title>
+  <style>
+    :root{color-scheme:dark;--ink:#f5f6fa;--muted:#9ca2ae;--green:#a6c8ff;--panel:#15171b;--line:#2a2e36;--screen-w:187;--screen-h:223;--zoom:1.8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#202837 0,#111318 40%,#08090b 80%);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+    .top{max-width:1050px;margin:auto;padding:22px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:40px;height:40px;border:1px solid #33594e;border-radius:13px;display:grid;place-items:center;color:var(--green);font-size:19px;background:#13231f}.brand strong{display:block;font-size:16px;letter-spacing:.02em}.brand small{color:var(--muted)}.mode-pill{font-size:12px;color:#b7c6c1;background:#17211e;border:1px solid #293c35;border-radius:99px;padding:6px 10px}
+    .layout{max-width:1050px;margin:auto;padding:14px 24px 34px;display:grid;grid-template-columns:minmax(250px,1fr) auto minmax(250px,1fr);align-items:center;gap:26px}.side{color:#bec6c6;font-size:13px}.side h2{font-size:15px;color:#fff;margin:0 0 12px}.side p{color:var(--muted);margin:5px 0 14px}.hint{border:1px solid var(--line);border-radius:14px;background:#0d1113b8;padding:14px;margin:10px 0}.hint b{color:var(--green);font-weight:550}.controls{display:grid;gap:10px}.control-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.seg{display:flex;background:#111719;border:1px solid var(--line);padding:3px;border-radius:10px;gap:3px}.seg button{border:0;border-radius:7px;background:transparent;color:#aeb8b9;padding:6px 10px;font-size:12px}.seg button.active{background:#293632;color:#d7ffe9}.zoom{width:100%;accent-color:var(--green)}.small{font-size:11px;color:var(--muted)}
+    .device-wrap {
+      position: relative;
+      justify-self: center;
+      padding: 9px;
+      border-radius: 54px;
+      background: linear-gradient(145deg, #394541, #111615 30%, #222a28 70%, #0c0e0e);
+      box-shadow: 0 32px 90px #000a, 0 0 0 1px #4e5754, inset 0 0 0 2px #171b19;
+    }
+    .device-wrap::after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      top: 27%;
+      width: 7px;
+      height: 17%;
+      border-radius: 0 5px 5px 0;
+      background: linear-gradient(90deg, #39413e, #101413);
+    }
+    .device {
+      --watch-background: #000;
+      --watch-panel: #161616;
+      --glass: linear-gradient(165deg, rgb(255 255 255 / .17), rgb(255 255 255 / .05) 55%, rgb(0 0 0 / .12));
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 26px;
+      background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--group-tint, #a6a0ff) 16%, #000), #000 80%);
+      transform: scale(var(--zoom));
+      transform-origin: top left;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .status {
+      position: absolute;
+      z-index: 1;
+      top: 7px;
+      right: 19px;
+      color: #dce6e2;
+      font-size: 11px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .app { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+    .app-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      flex: none;
+      padding: 4px 12px 0;
+    }
+    .app-head.home { justify-content: flex-start; min-height: 36px; padding-top: 6px; }
+    .app-head:not(.home) { padding-top: 14px; }
+    .app-head .app-title { margin: 0; font-size: 13px; padding-right: 3px; }
+    .app-title {
+      margin: 0 0 7px;
+      font-size: 19px;
+      letter-spacing: -.028em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .provider-row {
+      display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px;
+      margin-bottom: 6px; border: .5px solid #ffffff17; border-radius: 18px; padding: 4px 9px;
+      text-align: left; background: linear-gradient(145deg, color-mix(in srgb, var(--group-tint) 6.5%, var(--watch-panel)), var(--watch-panel));
+      transition: transform .28s cubic-bezier(.2,.8,.3,1.2), opacity .18s ease-out;
+    }
+    .provider-row:active { opacity: .72; transform: scale(.965); }
+    .provider-row:last-child { margin-bottom: 0; }
+    .app-head.home + .list { padding-bottom: 8px; }
+    .app-head.home + .list .app-title { font-size: 19px; line-height: 1.15; margin-bottom: 6px; font-weight: 750; letter-spacing: -.035em; }
+    .provider-glyph {
+      display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 11px;
+      font-size: 18px; color: var(--group-tint); background: color-mix(in srgb, var(--group-tint) 12%, transparent);
+    }
+    .provider-copy { flex: 1; min-width: 0; }
+    .provider-name { display: block; font-size: 14px; font-weight: 650; }
+    .provider-detail { display: block; color: #b8bac4; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .provider-chevron { margin-left: auto; opacity: .62; }
+    .group-settings { margin-left: auto; }
+    .icon-button, .new-button, .quick, .composer {
+      border: 1px solid rgb(238 255 247 / .19);
+      background: var(--glass), rgb(46 52 64 / .6);
+      box-shadow: inset 0 1px rgb(255 255 255 / .13), 0 2px 4px #0005;
+      backdrop-filter: blur(8px);
+      color: #f4fcf8;
+      border-radius: 999px;
+      transition: transform .18s ease-out, background-color .18s, filter .18s;
+    }
+    .icon-button { display: grid; place-items: center; flex: none; width: 33px; height: 29px; font-size: 16px; }
+    .new-button, .quick { padding: 7px 10px; min-height: 44px; font-weight: 650; font-size: 14px; }
+    .new-button {
+      width: 100%;
+      color: #061525;
+      background: linear-gradient(158deg, color-mix(in srgb, var(--group-tint, #9df3ce), white 36%), var(--group-tint, #9df3ce));
+      border-color: rgb(227 255 242 / .58);
+    }
+    .icon-button:active, .new-button:active, .quick:active, .composer:active { transform: scale(.96); filter: brightness(1.12); }
+    .device button:disabled { opacity: .5; cursor: default; }
+    .list, .chat-scroll, .settings-scroll {
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      scrollbar-width: none;
+      padding: 4px 10px 10px;
+    }
+    .section-label { margin: 2px 4px 8px; font-size: 12px; color: #b8bac4; font-weight: 450; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty { padding: 18px 0; font-size: 14px; text-align: center; }
+    .empty-symbol { display: block; color: var(--group-tint); font-size: 26px; margin-bottom: 8px; }
+    .conversation-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 0 6px;
+      border-radius: 18px;
+      border: .5px solid #ffffff17;
+      background: linear-gradient(145deg, #242424, var(--watch-panel));
+    }
+    .open-conversation {
+      min-width: 0;
+      min-height: 44px;
+      flex: 1;
+      border: 0;
+      text-align: left;
+      background: transparent;
+      padding: 8px 0 8px 10px;
+      transition: opacity .18s, transform .28s;
+    }
+    .open-conversation:active { opacity: .72; transform: scale(.975); }
+    .conversation-title { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .conversation-preview { margin-top: 4px; font-size: 12px; color: #b8bac4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conversation-sub { margin-top: 4px; font-size: 12px; color: #b8bac4; }
+    .row-action { width: 44px; height: 44px; border: 0; background: transparent; color: #c6d5ce; font-size: 17px; }
+    .chat-scroll { position: relative; display: flex; flex-direction: column; gap: 16px; padding-top: 8px; padding-bottom: 4px; }
+    .chat-scroll.scrolled { mask-image: linear-gradient(to bottom, transparent, black 10px); }
+    .chat-empty { text-align: center; padding: 8px 0; }
+    .chat-empty h3 { font-size: 15px; margin: 5px 0 8px; }
+    .bubble-icon { display: grid; place-items: center; margin: auto; width: 42px; height: 42px; border-radius: 50%; color: var(--group-tint); background: color-mix(in srgb, var(--group-tint) 12%, transparent); font-size: 24px; }
+    .bubble {
+      max-width: calc(100% - 12px);
+      flex: none;
+      padding: 10px;
+      border-radius: 17px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 16px;
+      line-height: 1.43;
+    }
+    .bubble.user { align-self: flex-end; }
+    .bubble.assistant { align-self: stretch; max-width: 100%; padding: 0 1px; border-radius: 0; white-space: normal; }
+    .bubble.user { background: color-mix(in srgb, var(--group-tint, #9df3ce) 18%, var(--watch-background)); border: .5px solid color-mix(in srgb, var(--group-tint) 20%, transparent); }
+    .bubble-label { font-size: 12px; font-weight: 550; color: var(--group-tint); margin-bottom: 6px; }
+    .reply-rich { display: grid; gap: 9px; min-width: 0; }
+    .reply-rich h3, .reply-rich h4, .reply-rich p, .reply-rich blockquote, .reply-rich pre, .reply-rich dl { margin: 0; }
+    .reply-rich h3 { font-size: 16px; }
+    .reply-rich h4 { font-size: 14px; }
+    .reply-rich .reply-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
+    .reply-item > :first-child, .reply-rich dt { color: var(--group-tint, #9df3ce); }
+    .reply-rich blockquote { border-inline-start: 2px solid var(--group-tint, #9df3ce); padding-inline-start: 8px; color: #c4d0cb; }
+    .reply-rich code { font-family: ui-monospace, Consolas, monospace; font-size: .88em; }
+    .reply-rich :not(pre) > code { border-radius: 3px; background: #fff1; padding: 1px 2px; }
+    .reply-code, .reply-equation, .reply-rich dl { min-width: 0; padding: 7px; border-radius: 10px; background: #fff1; }
+    .reply-code pre, .reply-equation { overflow-x: auto; }
+    .reply-equation math { min-width: max-content; text-align: left; }
+    .reply-rich dt { font-size: 12px; font-weight: 650; }
+    .reply-rich dd { margin: 0 0 4px; font-size: 13px; }
+    .reply-rich a { color: var(--group-tint, #9df3ce); }
+    .reply-rich hr { width: 100%; border: 0; border-top: 1px solid #fff3; }
+    .bubble.new-message { animation: watch-reply .24s cubic-bezier(.2,.68,.3,1) both; }
+    @keyframes watch-reply { from { opacity: 0; transform: translateY(6px); } }
+    .app.route-enter > :not(.app-head) { animation: watch-route .24s cubic-bezier(.2,.65,.3,1) both; }
+    @keyframes watch-route { from { opacity: 0; transform: translateX(var(--route-offset, 11px)); } }
+    .thinking { display: flex; gap: 7px; align-items: center; color: #b8bac4; font-size: 12px; flex: none; }
+    .dots { color: var(--group-tint); animation: pulse 1s infinite alternate; }
+    @keyframes pulse { to { opacity: .35; } }
+    .composer-dock { position: relative; flex: none; padding: 2px 10px 8px; }
+    .composer-dock > .new-button { position: relative; }
+    .composer-dock::before {
+      position: absolute;
+      inset: -8px 0 0;
+      background: linear-gradient(transparent, var(--watch-background) 68%);
+      content: "";
+      pointer-events: none;
+    }
+    .composer {
+      position: relative;
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+    .error-card { border-radius: 13px; padding: 8px; background: #2c2116; color: #ffcf98; font-size: 12px; }
+    .settings-scroll { display: flex; flex-direction: column; gap: 8px; }
+    .settings-group { border-radius: 15px; background: var(--watch-panel); padding: 8px; }
+    .field-label { display: block; color: #b8bac4; margin: 7px 0 4px; font-size: 12px; }
+    .field {
+      display: block;
+      resize: vertical;
+      width: 100%;
+      min-height: 44px;
+      border: .5px solid #737985;
+      border-radius: 11px;
+      background: #0b0c10;
+      padding: 6px 7px;
+      font-size: 12px;
+    }
+    .field::placeholder { color: #96a8a0; }
+    .settings-note { font-size: 12px; line-height: 1.4; color: #b8bac4; margin: 4px 0 0; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .switch { appearance: none; width: 29px; height: 18px; border-radius: 99px; background: #4b5b55; position: relative; flex: none; }
+    .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #f2faf6; transition: transform .18s; }
+    .switch:checked { background: #2d9168; }
+    .switch:checked::after { transform: translateX(11px); }
+    .watch-sheet {
+      position: absolute;
+      z-index: 2;
+      inset: 23px 3px 3px;
+      overflow: auto;
+      padding: 11px 10px;
+      border: 1px solid #a6c0b250;
+      border-radius: 23px;
+      background: linear-gradient(160deg, rgb(50 56 69 / .96), rgb(23 25 32 / .98));
+      backdrop-filter: blur(13px);
+      box-shadow: 0 0 0 40px #0006;
+      animation: watch-sheet .24s ease-out both;
+    }
+    @keyframes watch-sheet { from { opacity: 0; transform: translateY(14px); } }
+    .watch-sheet h3 { font-size: 15px; margin: 0 0 8px; }
+    .watch-sheet form, .sheet-actions { display: grid; gap: 6px; }
+    .sheet-actions button { width: 100%; }
+    .sheet-actions .destructive { color: #ffc3be; }
+    .toast {
+      position: absolute;
+      z-index: 5;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #233832;
+      border: 1px solid #699184;
+      color: #e7fff3;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 12px;
+      box-shadow: 0 10px 30px #0009;
+    }
+    .toast button { float: right; background: transparent; border: 0; color: #fff; }
+    .foot { max-width: 1050px; margin: auto; padding: 0 24px 24px; text-align: center; color: #a2afaa; font-size: 11px; }
+    @media (prefers-reduced-transparency: reduce) {
+      .icon-button, .quick, .composer, .watch-sheet { backdrop-filter: none; background: #303642; }
+      .device { background: #000; }
+      .provider-row, .conversation-row { background: #202024; }
+    }
+    @media (prefers-contrast: more) {
+      .provider-row, .conversation-row { outline: 1px solid #b4c9c0; outline-offset: -1px; }
+      .provider-detail, .settings-note, .bubble-label { color: #e2eae6; }
+    }
+    @media(max-width:850px){.layout{grid-template-columns:1fr auto;gap:18px}.side.left{display:none}.layout{justify-content:center}.side.right{max-width:250px}}
+    @media(max-width:730px){.top{padding:16px}.layout{grid-template-columns:1fr;padding:12px 10px 24px;gap:15px}.device-wrap{grid-row:1;justify-self:center}.side.right{grid-row:2;max-width:440px;width:100%;justify-self:center}.foot{padding-inline:16px}.top .mode-pill{font-size:10px}}
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .provider-row:active, .open-conversation:active, .icon-button:active, .quick:active, .new-button:active, .composer:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="brand-icon">◉</div><div><strong>Lunar Client</strong><small>Apple Watch · 交互预览</small></div></div>
+    <span class="mode-pill" id="headerMode">离线演示 · 不调用 API</span>
+  </header>
+  <main class="layout">
+    <aside class="side left">
+      <h2>在电脑上预览腕上界面</h2>
+      <p>选择 Apple Watch Series 11 的尺寸，预览聊天、历史和设置。</p>
+      <div class="hint"><b>离线演示</b><br>默认使用模拟回复。预览中的对话保存在当前浏览器。</div>
+    </aside>
+    <section class="device-wrap" id="deviceWrap" aria-label="Apple Watch 比例预览">
+      <div class="device" id="device">
+        <div class="status"><span id="clock">9:41</span></div>
+        <div class="app" id="app"></div>
+        <div class="watch-sheet" id="watchSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></div>
+        <div class="toast" id="toast" role="status" hidden><button aria-label="关闭提示" onclick="closeToast()">✕</button><div id="toastText"></div></div>
+      </div>
+    </section>
+    <aside class="side right">
+      <h2>预览设置</h2>
+      <div class="controls">
+        <div class="control-row"><span>表壳比例</span><div class="seg"><button id="size42" onclick="setSize(42)">42 mm</button><button id="size46" onclick="setSize(46)">46 mm</button></div></div>
+        <div><div class="control-row"><label for="zoom">预览缩放</label><span class="small" id="zoomText">180%</span></div><input class="zoom" id="zoom" type="range" min="100" max="230" value="180" oninput="setZoom(this.value)"></div>
+        <div class="hint"><b>自定义 API</b><br>在预览内打开设置。真实请求需要接口支持浏览器跨域（CORS）。</div>
+      </div>
+    </aside>
+  </main>
+  <footer class="foot">网页以 CSS 模拟玻璃和过渡效果。手表使用系统 Liquid Glass、导航和键盘。</footer>
+  <script src="reply-formatting.js"></script>
+  <script>
+    'use strict';
+    const CHAT_KEY='wristai.preview.chats.v2', SETTINGS_KEY='wristai.preview.settings.v2', SESSION_KEY='wristai.preview.key.v2';
+    const providers = {
+      deepseek: {title:'DeepSeek', glyph:'≋', tint:'#82b5ff', baseURL:'https://api.deepseek.com', model:'deepseek-chat'},
+      doubao: {title:'豆包', glyph:'☀', tint:'#ffbc80', baseURL:'https://ark.cn-beijing.volces.com/api/v3', model:''},
+      chatgpt: {title:'ChatGPT', glyph:'✧', tint:'#9df3ce', baseURL:'https://api.openai.com/v1', model:'gpt-4.1-mini'}
+    };
+    const chatProvider = chat => chat.provider ?? 'deepseek';
+    const storageKey = (key, provider) => provider === 'deepseek' ? key : key + '.' + provider;
+    const activeRequests = new Map();
+    const requestErrors = new Map();
+    const connectionTests = new Set();
+    const drafts = new Map();
+    let chats = [], view = {page:'groups'}, backView = view;
+    let toastTimer, sheetTrigger = null, lastRoute = null, lastPage = null, lastMessageCount = 0;
+    const app=document.getElementById('app');
+    document.getElementById('watchSheet').addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeWatchSheet();
+      if (event.key !== 'Tab') return;
+      const controls = [...event.currentTarget.querySelectorAll('button, input, textarea')];
+      const focusAt = controls.indexOf(document.activeElement);
+      if (event.shiftKey && focusAt === 0) {
+        event.preventDefault();
+        controls.at(-1)?.focus();
+      } else if (!event.shiftKey && focusAt === controls.length - 1) {
+        event.preventDefault();
+        controls[0]?.focus();
+      }
+    });
+    function readJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}}
+    chats=readJSON(CHAT_KEY,[]); if(!Array.isArray(chats)) chats=[];
+    function settingsFor(provider) {
+      const {baseURL, model} = providers[provider];
+      return {baseURL, model, demoMode:true, ...readJSON(storageKey(SETTINGS_KEY, provider), {})};
+    }
+    function keyFor(provider) { return sessionStorage.getItem(storageKey(SESSION_KEY, provider)) || ''; }
+    function resolvedKey(provider, baseURL, typedKey) {
+      if (typedKey) return typedKey;
+      const key = keyFor(provider);
+      if (key && new URL(endpoint(baseURL)).origin !== new URL(endpoint(settingsFor(provider).baseURL)).origin) {
+        throw Error('接口域名或端口已变更。请填写新地址的密钥，或删除旧密钥。');
+      }
+      return key;
+    }
+    function persistChats(next){try{localStorage.setItem(CHAT_KEY,JSON.stringify(next));chats=next;return true}catch{notify('浏览器保存失败，可能是存储空间不足。请先导出或清理浏览器空间。');return false}}
+    function persistSettings(provider, next, key, clearKey) {
+      const connectionKey = storageKey(SETTINGS_KEY, provider);
+      const sessionKey = storageKey(SESSION_KEY, provider);
+      const previous = localStorage.getItem(connectionKey);
+      try {
+        localStorage.setItem(connectionKey, JSON.stringify(next));
+        try {
+          if (clearKey) sessionStorage.removeItem(sessionKey);
+          else if (key) sessionStorage.setItem(sessionKey, key);
+        } catch (error) {
+          if (previous === null) localStorage.removeItem(connectionKey);
+          else localStorage.setItem(connectionKey, previous);
+          throw error;
+        }
+        render();
+        notify('设置已保存');
+      } catch {
+        notify('设置保存失败，请检查浏览器存储权限。');
+      }
+    }
+    function notify(text){const el=document.getElementById('toast');document.getElementById('toastText').textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3800)}
+    function closeToast(){document.getElementById('toast').hidden=true}
+    function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function makeID(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+    function titleOf(chat){if(chat.customTitle)return chat.customTitle;const first=(chat.messages||[]).find(m=>m.role==='user');return first?Array.from(first.text).slice(0,18).join(''):'新对话'}
+    function previewOf(chat) {
+      const source = Array.from(chat.messages.at(-1)?.text || '').slice(0, 120).join('');
+      const document = new DOMParser().parseFromString(ReplyFormatter.render(source), 'text/html');
+      return [...document.body.children].map(element => element.textContent).join(' ').replace(/\s+/g, ' ').trim();
+    }
+    function sortChats(items){return [...items].sort((a,b)=>b.updatedAt-a.updatedAt)}
+    function setSize(mm){const is42=mm===42,w=is42?187:208,h=is42?223:248;document.documentElement.style.setProperty('--screen-w',w);document.documentElement.style.setProperty('--screen-h',h);document.getElementById('device').style.width=w+'px';document.getElementById('device').style.height=h+'px';document.getElementById('size42').classList.toggle('active',is42);document.getElementById('size46').classList.toggle('active',!is42);setZoom(document.getElementById('zoom').value)}
+    function setZoom(value){const scale=Number(value)/100;document.documentElement.style.setProperty('--zoom',scale);document.getElementById('zoomText').textContent=value+'%';const w=Number(getComputedStyle(document.documentElement).getPropertyValue('--screen-w')),h=Number(getComputedStyle(document.documentElement).getPropertyValue('--screen-h'));const wrap=document.getElementById('deviceWrap');wrap.style.width=(w*scale+18)+'px';wrap.style.height=(h*scale+18)+'px'}
+    function current(){return chats.find(c=>c.id===view.id)}
+    function openGroup(provider) {
+      if (!Object.hasOwn(providers, provider)) return;
+      view = {page:'list', provider};
+      render();
+    }
+    function newChat() {
+      if (view.page !== 'list') return;
+      const chat = {id:makeID(), provider:view.provider, messages:[], updatedAt:Date.now(), customTitle:null};
+      if (persistChats([chat, ...chats])) openChat(chat.id);
+    }
+    function openChat(id) {
+      const chat = chats.find(item => item.id === id);
+      if (!chat) return;
+      view = {page:'chat', provider:chatProvider(chat), id};
+      render();
+    }
+    function goList() { openGroup(view.provider); }
+    function isGenerating(chat) { return activeRequests.get(chatProvider(chat))?.id === chat.id; }
+    function openWatchSheet(title, content) {
+      const sheet = document.getElementById('watchSheet');
+      sheet.innerHTML = `<h3 id="sheetTitle">${esc(title)}</h3>${content}`;
+      sheet.hidden = false;
+      app.inert = true;
+      sheet.querySelector('input, textarea, button')?.focus();
+    }
+
+    function closeWatchSheet() {
+      const sheet = document.getElementById('watchSheet');
+      sheet.hidden = true;
+      sheet.replaceChildren();
+      app.inert = false;
+      if (sheetTrigger?.isConnected) sheetTrigger.focus({preventScroll:true});
+      else if (sheetTrigger?.dataset.chat) {
+        [...document.querySelectorAll('.row-action')]
+          .find(button => button.dataset.chat === sheetTrigger.dataset.chat)?.focus({preventScroll:true});
+      } else if (sheetTrigger) document.querySelector('.composer')?.focus({preventScroll:true});
+      sheetTrigger = null;
+    }
+
+    function openChatOptions(trigger) {
+      const chat = chats.find(item => item.id === trigger.dataset.chat);
+      if (!chat) return;
+      sheetTrigger = trigger;
+      openWatchSheet('对话选项', `
+        <div class="sheet-actions">
+          <button class="quick" id="renameOption">重命名</button>
+          ${isGenerating(chat) ? '' : '<button class="quick destructive" id="deleteOption">删除对话</button>'}
+          <button class="quick" onclick="closeWatchSheet()">取消</button>
+        </div>`);
+      document.getElementById('renameOption').onclick = () => renameChat(chat.id);
+      const remove = document.getElementById('deleteOption');
+      if (remove) remove.onclick = () => {
+        openWatchSheet('删除对话？', `
+          <p>这段对话及其中的消息将从此浏览器移除。</p>
+          <div class="sheet-actions">
+            <button class="quick" onclick="closeWatchSheet()">取消</button>
+            <button class="quick destructive" id="deleteConfirm">删除</button>
+          </div>`);
+        document.getElementById('deleteConfirm').onclick = () => {
+          if (deleteChat(chat.id)) closeWatchSheet();
+        };
+      };
+    }
+
+    function renameChat(id) {
+      const chat = chats.find(item => item.id === id);
+      if (!chat) return;
+      openWatchSheet('重命名对话', `
+        <form id="renameForm">
+          <input class="field" name="title" aria-label="对话名称" placeholder="对话名称" maxlength="80" value="${esc(chat.customTitle)}">
+          <button class="new-button" type="submit">保存</button>
+          <button class="quick" type="button" onclick="closeWatchSheet()">取消</button>
+        </form>`);
+      document.getElementById('renameForm').onsubmit = event => {
+        event.preventDefault();
+        const value = new FormData(event.currentTarget).get('title').trim();
+        const title = Array.from(value).slice(0, 40).join('') || null;
+        const next = chats.map(item => item.id === id
+          ? {...item, customTitle:title, updatedAt:Date.now()} : item);
+        if (persistChats(next)) {
+          closeWatchSheet();
+          render();
+        }
+      };
+    }
+
+    function deleteChat(id) {
+      const chat = chats.find(item => item.id === id);
+      if (!chat) return false;
+      if (isGenerating(chat)) {
+        notify('请先停止当前回复，再删除这段对话。');
+        return false;
+      }
+      if (!persistChats(chats.filter(chat => chat.id !== id))) return false;
+      requestErrors.delete(id);
+      drafts.delete(id);
+      if (view.id === id) goList();
+      else render();
+      return true;
+    }
+
+    function head(title, showSettings = false) {
+      return `<div class="app-head">
+        <button class="icon-button" aria-label="返回" onclick="backPage()">‹</button>
+        <h2 class="app-title">${esc(title)}</h2>
+        ${showSettings ? '<button class="icon-button group-settings" aria-label="连接设置" onclick="openSettings()">⚙</button>' : ''}
+      </div>`;
+    }
+
+    function renderGroups() {
+      const rows = Object.entries(providers).map(([id, provider]) => {
+        const count = chats.filter(chat => chatProvider(chat) === id).length;
+        const mode = settingsFor(id).demoMode ? '演示' : 'API';
+        const detail = activeRequests.has(id) ? '正在生成…' : count + ' 段对话 · ' + mode;
+        return `<button class="provider-row" style="--group-tint:${provider.tint}" data-provider="${id}" onclick="openGroup(this.dataset.provider)">
+          <span class="provider-glyph" aria-hidden="true">${provider.glyph}</span>
+          <span class="provider-copy"><span class="provider-name">${provider.title}</span><span class="provider-detail">${detail}</span></span>
+          <span class="provider-chevron" aria-hidden="true">›</span>
+        </button>`;
+      }).join('');
+      return `<div class="app-head home"><button class="icon-button" aria-label="关于 Lunar Client" onclick="showAbout()">ⓘ</button></div>
+        <div class="list"><h2 class="app-title">Lunar Client</h2>${rows}</div>`;
+    }
+
+    function renderList() {
+      const rows = sortChats(chats.filter(chat => chatProvider(chat) === view.provider)).map(chat => `
+        <div class="conversation-row">
+          <button class="open-conversation" data-chat="${esc(chat.id)}" onclick="openChat(this.dataset.chat)">
+            <div class="conversation-title">${esc(titleOf(chat))}</div>
+            ${chat.messages.length ? '<div class="conversation-preview">' + esc(previewOf(chat)) + '</div>' : ''}
+            <div class="conversation-sub">${isGenerating(chat) ? '正在生成…' : new Date(chat.updatedAt).toLocaleDateString('zh-CN', {month:'numeric', day:'numeric'})}</div>
+          </button>
+          <button class="row-action" aria-label="对话选项" data-chat="${esc(chat.id)}" onclick="openChatOptions(this)">···</button>
+        </div>`).join('');
+      return `
+        ${head(providers[view.provider].title, true)}
+        <div class="list">
+          <h3 class="section-label">${esc(settingsFor(view.provider).demoMode ? '✧ 离线演示' : settingsFor(view.provider).model)}</h3>
+          ${rows || '<div class="empty"><span class="empty-symbol" aria-hidden="true">☁</span>还没有对话</div>'}
+        </div>
+        <div class="composer-dock"><button class="new-button" onclick="newChat()">＋ 新建对话</button></div>`;
+    }
+
+    function renderChat(animateLast) {
+      const chat = current();
+      if (!chat) return renderList();
+      const provider = chatProvider(chat);
+      const settings = settingsFor(provider);
+      const busy = activeRequests.has(provider);
+      const body = chat.messages.map((message, index) => {
+        const isUser = message.role === 'user';
+        const entering = animateLast && index === chat.messages.length - 1 ? ' new-message' : '';
+        const content = isUser ? esc(message.text) : '<div class="reply-rich">' + ReplyFormatter.render(message.text) + '</div>';
+        const author = isUser ? '' : `<div class="bubble-label"><span aria-hidden="true">${providers[provider].glyph}</span> ${providers[provider].title}</div>`;
+        return `<div class="bubble ${isUser ? 'user' : 'assistant'}${entering}">${author}${content}</div>`;
+      }).join('');
+      const empty = !chat.messages.length ? `<div class="chat-empty"><div class="bubble-icon" aria-hidden="true">${providers[provider].glyph}</div>
+        <h3>想聊点什么？</h3>${settings.demoMode ? '<button class="quick" onclick="sendMessage(\'看看排版\')"' +
+          (busy ? ' disabled' : '') + '>看看排版</button>' : ''}</div>` : '';
+      const progress = isGenerating(chat)
+        ? '<div class="thinking" role="status"><span class="dots" aria-hidden="true">●</span>正在生成…</div>'
+        : '';
+      const pending = chat.messages.at(-1)?.role === 'user';
+      const failure = !isGenerating(chat) && pending ? `<div class="error-card">
+        <strong>回复未完成</strong><br>
+        ${esc(requestErrors.get(chat.id) || '上次回复未完成，问题已保存。')}
+      </div>` : '';
+      const generating = isGenerating(chat);
+      let label = chat.messages.length ? '继续提问' : '输入问题';
+      let action = 'openComposer(this)';
+      let symbol = '↗';
+      if (generating) {
+        label = '停止生成';
+        action = 'stopRequest()';
+        symbol = '■';
+      } else if (pending) {
+        label = settings.demoMode ? '重试回复' : '重试（可能收费）';
+        action = 'retryRequest()';
+        symbol = '↻';
+      }
+      return `${head(titleOf(chat))}
+        <div class="chat-scroll" id="chatScroll">${empty}${body}${progress}${failure}</div>
+        <div class="composer-dock">
+          <button class="composer${pending && !generating ? ' retry' : ''}" onclick="${action}"${busy && !generating ? ' disabled' : ''}>
+            <span>${label}</span><span aria-hidden="true">${symbol}</span>
+          </button>
+        </div>`;
+    }
+
+    function openComposer(trigger) {
+      sheetTrigger = trigger;
+      openWatchSheet('输入问题', `
+        <form id="composerForm">
+          <textarea class="field" id="composerInput" rows="2" maxlength="12000" placeholder="说点什么…" aria-label="输入问题" oninput="drafts.set(view.id,this.value)" onkeydown="composerKey(event)">${esc(drafts.get(view.id) || '')}</textarea>
+          <button class="new-button" type="submit">发送</button>
+          <button class="quick" type="button" onclick="closeWatchSheet()">取消</button>
+        </form>`);
+      document.getElementById('composerForm').onsubmit = event => {
+        event.preventDefault();
+        sendFromInput();
+      };
+    }
+
+    function renderSettings() {
+      const {provider} = view;
+      const settings = settingsFor(provider);
+      const defaults = providers[provider];
+      const hasKey = !!keyFor(provider);
+      const busy = activeRequests.has(provider) || connectionTests.has(provider);
+      return `${head(defaults.title)}
+        <div class="settings-scroll">
+          <div class="settings-group">
+            <label class="toggle-row">演示模式<input id="demoMode" class="switch" type="checkbox" ${settings.demoMode ? 'checked' : ''} onchange="updateModeNotice()"></label>
+            <p class="settings-note" id="modeNotice">${modeNotice(settings.demoMode)}</p>
+          </div>
+          <div class="settings-group">
+            <label class="field-label" for="baseURL">API 基础地址（HTTPS）</label>
+            <input class="field" id="baseURL" type="url" spellcheck="false" value="${esc(settings.baseURL)}" placeholder="${esc(defaults.baseURL)}">
+            <label class="field-label" for="modelName">模型名称</label>
+            <input class="field" id="modelName" spellcheck="false" value="${esc(settings.model)}" placeholder="${esc(defaults.model || '接入点 ID 或模型 ID')}">
+            <label class="field-label" for="apiKey">API Key</label>
+            <input class="field" id="apiKey" type="password" autocomplete="new-password" spellcheck="false"
+              placeholder="${hasKey ? '留空保留已存密钥' : '输入密钥'}">
+            ${hasKey ? '<label class="toggle-row">删除已存密钥<input class="switch" id="clearKey" type="checkbox" onchange="document.getElementById(\'apiKey\').disabled=this.checked"></label>' : ''}
+            <p class="settings-note">支持 OpenAI Chat Completions 接口。网页密钥保存在当前标签页。</p>
+          </div>
+          <button class="new-button" onclick="saveSettings()"${busy ? ' disabled' : ''}>保存设置</button>
+          <button class="quick" id="testConnectionButton" onclick="testConnection()"${busy ? ' disabled' : ''}>测试接口</button>
+        </div>`;
+    }
+
+    function renderAbout() {
+      return `${head('关于')}
+        <div class="settings-scroll">
+          <strong>Lunar Client</strong>
+          <p>在手表上提问、连续追问和查看对话。预览历史保存在此浏览器。</p>
+        </div>`;
+    }
+
+    function render() {
+      const route = [view.page, view.provider, view.id].join('/');
+      const changedRoute = lastRoute !== null && route !== lastRoute;
+      const messageCount = current()?.messages.length ?? 0;
+      const animateLast = route === lastRoute && messageCount > lastMessageCount;
+      const oldListOffset = document.querySelector('.list')?.scrollTop;
+      const oldChatOffset = document.getElementById('chatScroll')?.scrollTop;
+      const composerFocused = document.activeElement?.classList.contains('composer');
+      const settings = view.provider ? settingsFor(view.provider) : null;
+      document.getElementById('headerMode').textContent = settings ? (settings.demoMode ? '离线演示' : '真实接口') : '模型分组';
+      const display = document.getElementById('device');
+      display.style.setProperty('--group-tint', view.provider ? providers[view.provider].tint : '#a6a0ff');
+      app.innerHTML = view.page === 'groups' ? renderGroups()
+        : view.page === 'list' ? renderList()
+        : view.page === 'chat' ? renderChat(animateLast)
+        : view.page === 'settings' ? renderSettings() : renderAbout();
+      app.classList.toggle('route-enter', changedRoute);
+      const depth = {groups:0, list:1, about:1, settings:2, chat:2};
+      app.style.setProperty('--route-offset', depth[view.page] < depth[lastPage] ? '-11px' : '11px');
+      lastRoute = route;
+      lastPage = view.page;
+      lastMessageCount = messageCount;
+      const scroll = document.getElementById('chatScroll');
+      if (scroll) {
+        const updateScrollEdge = () => scroll.classList.toggle('scrolled', scroll.scrollTop > 1);
+        scroll.addEventListener('scroll', updateScrollEdge, {passive:true});
+        const reply = scroll.querySelector('.assistant:last-child');
+        if (reply && (animateLast || changedRoute)) {
+          scroll.scrollTop = reply.offsetTop - 6;
+        } else if (!reply && (animateLast || changedRoute || isGenerating(current()))) {
+          scroll.scrollTop = scroll.scrollHeight;
+        } else {
+          scroll.scrollTop = oldChatOffset ?? scroll.scrollHeight;
+        }
+        updateScrollEdge();
+      }
+      if (!changedRoute && oldListOffset) document.querySelector('.list').scrollTop = oldListOffset;
+      if (composerFocused && !app.inert) document.querySelector('.composer')?.focus({preventScroll:true});
+    }
+
+    function openSettings() {
+      if (!view.provider) return;
+      backView = view;
+      view = {page:'settings', provider:view.provider};
+      render();
+    }
+    function showAbout() { view = {page:'about'}; render(); }
+    function backPage() {
+      if (view.page === 'settings') view = backView;
+      else if (view.page === 'chat') view = {page:'list', provider:view.provider};
+      else view = {page:'groups'};
+      render();
+    }
+    function modeNotice(demoMode) {
+      return demoMode ? '离线演示，无 API 费用。' : '对话会发送到指定服务，可能产生费用。';
+    }
+    function updateModeNotice() {
+      document.getElementById('modeNotice').textContent = modeNotice(document.getElementById('demoMode').checked);
+    }
+    function saveSettings() {
+      const {provider} = view;
+      if (activeRequests.has(provider) || connectionTests.has(provider)) { notify('请先等当前请求结束。'); return; }
+      const clearKey = !!document.getElementById('clearKey')?.checked;
+      const newKey = document.getElementById('apiKey').value.trim();
+      const next = {
+        baseURL: document.getElementById('baseURL').value.trim(),
+        model: document.getElementById('modelName').value.trim(),
+        demoMode: clearKey || document.getElementById('demoMode').checked
+      };
+      try {
+        const key = clearKey ? '' : resolvedKey(provider, next.baseURL, newKey);
+        if (!next.demoMode) {
+          if (!key) throw Error('真实模式需要填写 API Key。');
+          if (!next.model) throw Error('请填写模型名称。');
+          endpoint(next.baseURL);
+        }
+      } catch (error) {
+        notify(error.message);
+        return;
+      }
+      persistSettings(provider, next, newKey, clearKey);
+    }
+    function endpoint(base){let url;try{url=new URL(base)}catch{throw Error('接口地址不是有效 URL。')}if(url.protocol!=='https:'||!url.hostname||url.username||url.password||url.search||url.hash)throw Error('请填写有效 HTTPS 基础地址（不要带账号、查询参数或锚点）。');url.pathname=url.pathname.replace(/\/+$/,'');if(!url.pathname.endsWith('/chat/completions'))url.pathname+='/chat/completions';return url.toString()}
+    function composerKey(event) {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        sendFromInput();
+      }
+    }
+    function sendFromInput() {
+      const input = document.getElementById('composerInput');
+      if (input && sendMessage(input.value)) {
+        drafts.delete(view.id);
+        closeWatchSheet();
+      }
+    }
+    function sendMessage(text) {
+      const value = String(text || '').trim();
+      const chat = current();
+      if (!chat || !value || activeRequests.has(chatProvider(chat))) return false;
+      if (chat.messages.at(-1)?.role === 'user') {
+        notify('上一条问题还没有回复，请先重试。');
+        return false;
+      }
+      const provider = chatProvider(chat);
+      if (!settingsFor(provider).demoMode && !keyFor(provider)) {
+        notify('请先在连接设置填写 API Key。');
+        return false;
+      }
+      const updated = {...chat, messages:[...chat.messages, {role:'user',text:value}], updatedAt:Date.now()};
+      if (!persistChats(sortChats(chats.map(item => item.id === chat.id ? updated : item)))) return false;
+      requestReply(chat.id);
+      return true;
+    }
+    function retryRequest() {
+      const chat = current();
+      if (chat?.messages.at(-1)?.role === 'user') requestReply(chat.id);
+    }
+    async function requestReply(id) {
+      const chat = chats.find(item => item.id === id);
+      if (!chat) return;
+      const provider = chatProvider(chat);
+      if (activeRequests.has(provider)) return;
+      const operation = new AbortController();
+      const config = settingsFor(provider);
+      const key = keyFor(provider);
+      let timedOut=false;
+      const timeout=setTimeout(()=>{timedOut=true;operation.abort()},90000);
+      activeRequests.set(provider, {id, operation});
+      requestErrors.delete(id);
+      render();
+      try {
+        let answer;
+        if(config.demoMode) {
+          await new Promise((resolve,reject)=>{
+            const timer=setTimeout(resolve,680);
+            operation.signal.addEventListener('abort',()=>{clearTimeout(timer);reject(new DOMException('Stopped','AbortError'))},{once:true});
+          });
+          const question=chat.messages.at(-1).text;
+          const turn=chat.messages.filter(m=>m.role==='user').length;
+          answer = demoReply(question, turn);
+        } else {
+          if(!key)throw Error('请先在连接设置中填写 API Key。');
+          if(!config.model.trim())throw Error('请填写模型名称。');
+          const response=await fetch(endpoint(config.baseURL),{
+            method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+            body:JSON.stringify({model:config.model,messages:chat.messages.map(m=>({role:m.role,content:m.text})),stream:false}),
+            signal:operation.signal,credentials:'omit',redirect:'error',cache:'no-store'
+          });
+          if(!response.ok)throw Error(response.status===401||response.status===403?'密钥无效或无权限':response.status===402?'服务账户余额不足':response.status===404?'接口地址或模型不存在':response.status===429?'请求过频繁或额度不足':`接口返回 HTTP ${response.status}`);
+          const data=await response.json();answer=data?.choices?.[0]?.message?.content;
+          if(typeof answer!=='string'||!answer.trim())throw Error('接口未返回可显示的文字，请检查模型与接口格式。');
+        }
+        if (operation.signal.aborted || activeRequests.get(provider)?.operation !== operation) return;
+        const currentChat=chats.find(c=>c.id===id);
+        if(!currentChat)return;
+        const next={...currentChat,messages:[...currentChat.messages,{role:'assistant',text:answer}],updatedAt:Date.now()};
+        if (!persistChats(sortChats(chats.map(chat => chat.id === id ? next : chat)))) {
+          requestErrors.set(id, '回复未能保存。重试可能再次产生费用。');
+        }
+      } catch(error) {
+        if (activeRequests.get(provider)?.operation !== operation) return;
+        let message = error.message || '请求失败，请稍后重试。';
+        if (timedOut) message = '请求超时，问题已保存，可以重试。';
+        else if (error.name === 'TypeError' && !config.demoMode) message = '请求失败。请检查网络和接口的浏览器跨域（CORS）支持。';
+        requestErrors.set(id, message);
+      } finally {
+        clearTimeout(timeout);
+        if (activeRequests.get(provider)?.operation === operation) {
+          activeRequests.delete(provider);
+          if (view.page === 'groups' || view.page === 'list' && view.provider === provider || view.id === id) {
+            render();
+          } else if (view.page === 'settings' && view.provider === provider) {
+            updateConnectionButtons();
+          }
+        }
+      }
+    }
+    function demoReply(question, turn) {
+      if (question === '看看排版') return String.raw`## 科学速览
+
+**斜边公式**给出 \(c^2 = a^2 + b^2\)。
+
+\[
+c = \sqrt{a^2 + b^2}
+\]
+
+- 水的化学式为 \(\ce{H2O}\)。
+- 1 μm = \(10^{-6}\) m。
+
+> 观察单位是否一致。`;
+      const quote = question.split('\n').map(line => '> ' + line).join('\n');
+      return `**第 ${turn} 轮 · 离线演示**\n\n${quote}\n\n你可以继续追问，或在分组设置中接入真实接口。`;
+    }
+    function stopRequest() {
+      const chat = current();
+      if (!chat || !isGenerating(chat)) return;
+      const provider = chatProvider(chat);
+      const request = activeRequests.get(provider);
+      activeRequests.delete(provider);
+      request.operation.abort();
+      requestErrors.set(chat.id, '已停止，问题已保存。');
+      render();
+    }
+    function updateConnectionButtons() {
+      const {provider} = view;
+      const busy = activeRequests.has(provider) || connectionTests.has(provider);
+      const button = document.getElementById('testConnectionButton');
+      button.disabled = busy || !!document.getElementById('clearKey')?.checked;
+      button.textContent = connectionTests.has(provider) ? '正在连接…' : '测试接口';
+      document.querySelector('.settings-scroll .new-button').disabled = busy;
+    }
+    async function testConnection() {
+      const {provider} = view;
+      if (activeRequests.has(provider) || connectionTests.has(provider) || document.getElementById('clearKey')?.checked) return;
+      const base = document.getElementById('baseURL').value.trim();
+      const model = document.getElementById('modelName').value.trim();
+      const typed = document.getElementById('apiKey').value.trim();
+      let key, url;
+      try {
+        if (!model) throw Error('请填写模型名称。');
+        url = endpoint(base);
+        key = resolvedKey(provider, base, typed);
+        if (!key) throw Error('测试前请填写 API Key。');
+      } catch(error) {
+        notify(error.message);
+        return;
+      }
+      if (!confirm('发送一次测试请求可能产生 API 费用。继续？')) return;
+      connectionTests.add(provider);
+      updateConnectionButtons();
+      let result = '连接成功';
+      try {
+        const response = await fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/json', Authorization:'Bearer ' + key},
+          body:JSON.stringify({model, messages:[{role:'user',content:'请只回复：连接成功'}], stream:false}),
+          credentials:'omit', redirect:'error', cache:'no-store', signal:AbortSignal.timeout(90000)
+        });
+        if (!response.ok) throw Error(response.status === 401 ? 'API Key 无效（401）' : '接口返回 HTTP ' + response.status);
+        const data = await response.json();
+        if (typeof data?.choices?.[0]?.message?.content !== 'string' || !data.choices[0].message.content.trim()) {
+          throw Error('接口没有返回 Chat Completions 文字内容。');
+        }
+      } catch(error) {
+        result = error.name === 'TypeError' ? '请求失败。请检查网络和跨域（CORS）支持。' : error.message;
+      } finally {
+        connectionTests.delete(provider);
+        if (view.page === 'settings' && view.provider === provider) {
+          updateConnectionButtons();
+          notify(result);
+        }
+      }
+    }
+    document.getElementById('size42').classList.add('active');setSize(42);setZoom(180);document.getElementById('zoom').value=180;document.getElementById('clock').textContent=new Intl.DateTimeFormat('zh-CN',{hour:'numeric',minute:'2-digit'}).format(new Date());render();
+    // Explicit developer-only check mode. Normal previews never load this file.
+    if(new URLSearchParams(location.search).has('checks')) {
+      const checksScript=document.createElement('script');
+      checksScript.src='../Tests/PreviewChecks.js';
+      document.body.append(checksScript);
+    }
+  </script>
+</body>
+</html>

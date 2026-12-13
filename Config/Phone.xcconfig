@@ -1,0 +1,9 @@
+#include "Base.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.wristai.demo
+INFOPLIST_FILE = PhoneApp/Info.plist
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+TARGETED_DEVICE_FAMILY = 1
+SUPPORTS_MACCATALYST = NO
+SKIP_INSTALL = NO
