@@ -1,0 +1,57 @@
+name: Build Demo IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build iPhone and Watch apps
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show Apple build tools
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Validate project and property lists
+        run: |
+          plutil -lint WristAI.xcodeproj/project.pbxproj
+          plutil -lint PhoneApp/Info.plist WatchApp/Info.plist
+
+      - name: Check models and build unsigned device IPA
+        run: |
+          mkdir -p build
+          bash scripts/build-demo.sh 2>&1 | tee build/build-demo.log
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: WristAI-Demo-unsigned
+          path: build/run.*/WristAI-Demo-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: WristAI-build-logs
+          path: |
+            build/build-demo.log
+            build/run.*/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
